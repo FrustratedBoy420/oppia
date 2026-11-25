@@ -168,7 +168,7 @@ describe('Blog Admin Page component ', () => {
     it('should submit update role form successfully', fakeAsync(() => {
       component.ngOnInit();
       tick();
-      component.formData.updateRole.newRole = 'BLOG_ADMIN';
+      component.formData.updateRole.newRole = 'BLOG_POST_EDITOR';
       component.formData.updateRole.username = 'username';
       spyOn(blogAdminBackendApiService, 'updateUserRoleAsync').and.returnValue(
         Promise.resolve()
@@ -182,7 +182,7 @@ describe('Blog Admin Page component ', () => {
       flushMicrotasks();
 
       expect(addSuccessMessageSpy).toHaveBeenCalledWith(
-        'Role of username successfully updated to BLOG_ADMIN',
+        'Role of username successfully updated to BLOG_POST_EDITOR',
         10000
       );
       expect(finishTaskSpy).toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe('Blog Admin Page component ', () => {
     it('should not submit update role form if already a task is in queue', fakeAsync(() => {
       component.ngOnInit();
       tick();
-      component.formData.updateRole.newRole = 'BLOG_ADMIN';
+      component.formData.updateRole.newRole = 'BLOG_POST_EDITOR';
       component.formData.updateRole.username = 'username';
       spyOn(adminTaskManagerService, 'isTaskRunning').and.returnValue(true);
 
@@ -204,7 +204,7 @@ describe('Blog Admin Page component ', () => {
     it('should not submit update role form in case of backend error', fakeAsync(() => {
       component.ngOnInit();
       tick();
-      component.formData.updateRole.newRole = 'BLOG_ADMIN';
+      component.formData.updateRole.newRole = 'BLOG_POST_EDITOR';
       component.formData.updateRole.username = 'username';
       spyOn(blogAdminBackendApiService, 'updateUserRoleAsync').and.returnValue(
         Promise.reject('The user already has this role.')
@@ -226,7 +226,7 @@ describe('Blog Admin Page component ', () => {
     it('should not enable update role button if the input values are invalid', fakeAsync(() => {
       component.ngOnInit();
       tick();
-      component.formData.updateRole.newRole = 'BLOG_ADMIN';
+      component.formData.updateRole.newRole = 'BLOG_POST_EDITOR';
       component.formData.updateRole.username = '';
 
       expect(component.formData.updateRole.isValid()).toBe(false);
@@ -242,6 +242,12 @@ describe('Blog Admin Page component ', () => {
       expect(component.formData.updateRole.isValid()).toBe(false);
 
       component.formData.updateRole.newRole = null;
+      component.formData.updateRole.username = 'username';
+
+      expect(component.formData.updateRole.isValid()).toBe(false);
+
+      // Blog admins cannot assign the blog admin role.
+      component.formData.updateRole.newRole = 'BLOG_ADMIN';
       component.formData.updateRole.username = 'username';
 
       expect(component.formData.updateRole.isValid()).toBe(false);

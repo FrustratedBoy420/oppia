@@ -104,10 +104,11 @@ class BlogAdminHandler(
                     BLOG_ADMIN: role_to_action[BLOG_ADMIN],
                 },
                 'updatable_roles': {
+                    # Only super admins can assign the blog admin role, from
+                    # the admin page, so blog admins are not offered it here.
                     BLOG_POST_EDITOR: (
                         role_services.HUMAN_READABLE_ROLES[BLOG_POST_EDITOR]
                     ),
-                    BLOG_ADMIN: role_services.HUMAN_READABLE_ROLES[BLOG_ADMIN],
                 },
             }
         )
@@ -179,10 +180,14 @@ class BlogAdminRolesHandler(
     URL_PATH_ARGS_SCHEMAS: Dict[str, str] = {}
     HANDLER_ARGS_SCHEMAS = {
         'POST': {
+            # Blog admins can only grant the blog post editor role. The blog
+            # admin role is granted by super admins from the admin page;
+            # otherwise a blog admin could create other blog admins that they
+            # cannot remove.
             'role': {
                 'schema': {
                     'type': 'basestring',
-                    'choices': [BLOG_ADMIN, BLOG_POST_EDITOR],
+                    'choices': [BLOG_POST_EDITOR],
                 }
             },
             'username': {'schema': {'type': 'basestring'}},

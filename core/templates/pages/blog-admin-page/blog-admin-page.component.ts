@@ -87,9 +87,9 @@ export class BlogAdminPageComponent implements OnInit {
         newRole: null,
         username: '',
         isValid(): boolean {
+          // Blog admins can only assign the blog post editor role. The blog
+          // admin role is assigned by super admins from the admin page.
           if (this.newRole === 'BLOG_POST_EDITOR') {
-            return Boolean(this.username);
-          } else if (this.newRole === 'BLOG_ADMIN') {
             return Boolean(this.username);
           }
           return false;

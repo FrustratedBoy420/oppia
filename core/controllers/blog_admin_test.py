@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 from core import feconf
-from core.domain import platform_parameter_list
+from core.domain import platform_parameter_list, user_services
 from core.tests import test_utils
 
 
@@ -64,12 +64,34 @@ class BlogAdminRolesHandlerTest(test_utils.GenericTestBase):
         self.login(self.BLOG_ADMIN_EMAIL)
 
         csrf_token = self.get_new_csrf_token()
+        response_dict = self.post_json(
+            feconf.BLOG_ADMIN_ROLE_HANDLER_URL,
+            {'role': feconf.ROLE_ID_BLOG_POST_EDITOR, 'username': username},
+            csrf_token=csrf_token,
+            expected_status_int=400,
+        )
+        self.assertEqual(
+            response_dict['error'], 'User with given username does not exist.'
+        )
+
+    def test_blog_admin_cannot_assign_blog_admin_role(self) -> None:
+        user_email = 'user1@example.com'
+        username = 'user1'
+
+        self.signup(user_email, username)
+        user_id = self.get_user_id_from_email(user_email)
+        self.login(self.BLOG_ADMIN_EMAIL)
+
+        csrf_token = self.get_new_csrf_token()
         self.post_json(
             feconf.BLOG_ADMIN_ROLE_HANDLER_URL,
             {'role': feconf.ROLE_ID_BLOG_ADMIN, 'username': username},
             csrf_token=csrf_token,
             expected_status_int=400,
         )
+
+        user_settings = user_services.get_user_settings(user_id)
+        self.assertNotIn(feconf.ROLE_ID_BLOG_ADMIN, user_settings.roles)
 
     def test_removing_blog_editor_role_for_invalid_user(self) -> None:
         username = 'invaliduser'
@@ -104,6 +126,15 @@ class BlogAdminHandlerTest(test_utils.GenericTestBase):
         self.add_user_role(self.BLOG_ADMIN_USERNAME, feconf.ROLE_ID_BLOG_ADMIN)
 
         self.blog_admin_id = self.get_user_id_from_email(self.BLOG_ADMIN_EMAIL)
+
+    def test_blog_admin_role_is_not_listed_as_updatable(self) -> None:
+        self.login(self.BLOG_ADMIN_EMAIL)
+        response_dict = self.get_json('/blogadminhandler')
+        self.assertEqual(
+            list(response_dict['updatable_roles'].keys()),
+            [feconf.ROLE_ID_BLOG_POST_EDITOR],
+        )
+        self.logout()
 
     def test_update_platform_parameters(self) -> None:
         """Test that platform parameters can be updated."""

@@ -54,7 +54,7 @@ describe('Blog Admin', function () {
     );
   });
 
-  it('should be able to assign blog editor and blog admin role', async function () {
+  it('should be able to assign blog editor role', async function () {
     // Navigate to blog admin page and verify it.
     await blogAdmin.navigateToBlogAdminPage();
     await blogAdmin.expectScreenshotToMatch('blogAdminPage', __dirname);
@@ -66,15 +66,6 @@ describe('Blog Admin', function () {
     );
     await blogAdmin.expectToastMessage(
       `Role of ${guestUser1.username} successfully updated to ${BLOG_RIGHTS.BLOG_POST_EDITOR}`
-    );
-
-    // Assign blog admin role to guestUser1.
-    await blogAdmin.assignUserToRoleFromBlogAdminPage(
-      'guestUser1',
-      BLOG_RIGHTS.BLOG_ADMIN
-    );
-    await blogAdmin.expectToastMessage(
-      `Role of ${guestUser1.username} successfully updated to ${BLOG_RIGHTS.BLOG_ADMIN}`
     );
   });
 
